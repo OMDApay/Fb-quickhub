@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FB QuickHub - اختصارات فيسبوك الذكية</title>
+  <meta name="description" content="FB QuickHub: Free tool to instantly access hidden Facebook menus & settings. Save time with one-click shortcuts to friend requests, blocking, privacy, and activity logs. Includes private analytics dashboard to manually track friends by country, job, and language. 100% browser-based, no login, no data collection. Night/Day mode.">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f0f2f5; --card: #ffffff; --text: #1c1e21; --primary: #1877f2;
+      --border: #dddfe2; --hover: #e4e6eb;
+    }
+    [data-theme="dark"] {
+      --bg: #18191a; --card: #242526; --text: #e4e6eb; --border: #3a3b3c; --hover: #3a3b3c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); transition: 0.3s; padding: 16px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    h1 { color: var(--primary); font-size: 1.6rem; }
+  .controls { display: flex; gap: 8px; }
+  .control-btn { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; cursor: pointer; }
+  .card { background: var(--card); border-radius: 12px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); }
+  .card h2 { font-size: 1.2rem; margin-bottom: 12px; }
+  .search { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 16px; }
+  .btn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 14px 10px; border-radius: 8px; cursor: pointer; text-align: center; text-decoration: none; font-size: 0.9rem; transition: 0.2s; }
+  .btn:hover { background: var(--hover); transform: translateY(-2px); }
+  .btn-primary { background: var(--primary); color: white; border: none; }
+  .stats-input { display: flex; gap: 8px; margin-bottom: 10px; }
+  .stats-input input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .tag { display: inline-block; background: var(--hover); padding: 4px 10px; border-radius: 16px; margin: 4px; font-size: 0.85rem; }
+  .tag b { cursor: pointer; margin-right: 6px; }
+  .footer { text-align: center; font-size: 0.75rem; opacity: 0.7; margin-top: 24px; }
+  .hidden { display: none; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { padding: 10px 16px; border-radius: 8px; cursor: pointer; background: var(--bg); border: 1px solid var(--border); }
+  .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .chart-box { max-height: 300px; margin-top: 16px; }
+   [lang="en"] { direction: ltr; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 data-ar="FB QuickHub" data-en="FB QuickHub">FB QuickHub</h1>
+      <div class="controls">
+        <button class="control-btn" onclick="toggleLang()" id="langBtn">EN</button>
+        <button class="control-btn" onclick="toggleTheme()">🌙 / ☀️</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-ar="اختصارات سريعة لقوائم فيسبوك" data-en="Quick Shortcuts to Facebook Menus">اختصارات سريعة لقوائم فيسبوك</h2>
+      <input type="text" class="search" id="search" data-ar="ابحث: طلبات صداقة, محظورين..." data-en="Search: friend requests, blocking..." placeholder="ابحث: طلبات صداقة, محظورين..." oninput="filterLinks()">
+      <div class="btn-grid" id="linksGrid">
+        <a href="https://www.facebook.com/friends/requests/outgoing" target="_blank" class="btn" data-key="طلبات صداقة مرسلة الغاء outgoing" data-ar="إلغاء طلبات الصداقة" data-en="Cancel Sent Requests">إلغاء طلبات الصداقة</a>
+        <a href="https://www.facebook.com/settings?tab=blocking" target="_blank" class="btn" data-key="محظورين بلوك حظر blocking" data-ar="قائمة المحظورين" data-en="Blocked List">قائمة المحظورين</a>
+        <a href="https://www.facebook.com/me/friends" target="_blank" class="btn" data-key="اصدقاء friends" data-ar="قائمة الأصدقاء" data-en="Friends List">قائمة الأصدقاء</a>
+        <a href="https://www.facebook.com/settings?tab=privacy" target="_blank" class="btn" data-key="خصوصية privacy" data-ar="إعدادات الخصوصية" data-en="Privacy Settings">إعدادات الخصوصية</a>
+        <a href="https://www.facebook.com/settings?tab=language" target="_blank" class="btn" data-key="لغة language" data-ar="إعدادات اللغة" data-en="Language Settings">إعدادات اللغة</a>
+        <a href="https://www.facebook.com/me/allactivity" target="_blank" class="btn" data-key="سجل النشاطات activity" data-ar="سجل النشاطات" data-en="Activity Log">سجل النشاطات</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-ar="تحليل الأصدقاء - أدخله بنفسك" data-en="Friends Analytics - Manual Input">تحليل الأصدقاء - أدخله بنفسك</h2>
+      <p style="font-size:0.85rem;opacity:0.8;margin-bottom:12px" data-ar="افتح قائمة أصدقائك وشوف البيانات بنفسك وضيفها هنا. كل شيء يتخزن على جهازك فقط." data-en="Open your friends list, check the data yourself and add it here. Everything is stored on your device only.">افتح قائمة أصدقائك وشوف البيانات بنفسك وضيفها هنا. كل شيء يتخزن على جهازك فقط.</p>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('country')" data-ar="بلد الأصدقاء" data-en="Friends Country">بلد الأصدقاء</div>
+        <div class="tab" onclick="switchTab('job')" data-ar="وظائف الأصدقاء" data-en="Friends Jobs">وظائف الأصدقاء</div>
+        <div class="tab" onclick="switchTab('lang')" data-ar="لغة الأصدقاء" data-en="Friends Language">لغة الأصدقاء</div>
+      </div>
+
+      <div id="tab-country" class="tab-content">
+        <div class="stats-input">
+          <input id="countryInput" data-ar="اكتب اسم البلد مثل: مصر" data-en="Enter country e.g: Egypt" placeholder="اكتب اسم البلد مثل: مصر">
+          <button class="btn btn-primary" onclick="addItem('country')" data-ar="+ صديق" data-en="+ Friend">+ صديق</button>
+        </div>
+        <div id="countryTags"></div>
+        <div class="chart-box"><canvas id="countryChart"></canvas></div>
+      </div>
+
+      <div id="tab-job" class="tab-content hidden">
+        <div class="stats-input">
+          <input id="jobInput" data-ar="اكتب الوظيفة مثل: مهندس" data-en="Enter job e.g: Engineer" placeholder="اكتب الوظيفة مثل: مهندس">
+          <button class="btn btn-primary" onclick="addItem('job')" data-ar="+ صديق" data-en="+ Friend">+ صديق</button>
+        </div>
+        <div id="jobTags"></div>
+        <div class="chart-box"><canvas id="jobChart"></canvas></div>
+      </div>
+
+      <div id="tab-lang" class="tab-content hidden">
+        <div class="stats-input">
+          <input id="langInput" data-ar="اكتب اللغة مثل: عربي" data-en="Enter language e.g: Arabic" placeholder="اكتب اللغة مثل: عربي">
+          <button class="btn btn-primary" onclick="addItem('lang')" data-ar="+ صديق" data-en="+ Friend">+ صديق</button>
+        </div>
+        <div id="langTags"></div>
+        <div class="chart-box"><canvas id="langChart"></canvas></div>
+      </div>
+    </div>
+
+    <p class="footer" data-ar="تطبيق مستقل غير تابع لشركة Meta. لا يجمع أي بيانات. كل ما تدخله يبقى على جهازك فقط." data-en="Independent app not affiliated with Meta. No data collection. All input stays on your device only.">
+      تطبيق مستقل غير تابع لشركة Meta. لا يجمع أي بيانات. كل ما تدخله يبقى على جهازك فقط.
+    </p>
+  </div>
+
+  <script>
+    // 1. اللغة
+    let currentLang = localStorage.getItem('lang') || 'ar';
+    function toggleLang() {
+      currentLang = currentLang === 'ar'? 'en' : 'ar';
+      localStorage.setItem('lang', currentLang);
+      applyLang();
+    }
+    function applyLang() {
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar'? 'rtl' : 'ltr';
+      document.getElementById('langBtn').textContent = currentLang === 'ar'? 'EN' : 'عربي';
+      document.querySelectorAll('[data-ar]').forEach(el => {
+        if (el.tagName === 'INPUT') {
+          el.placeholder = el.dataset[currentLang];
+        } else {
+          el.textContent = el.dataset[currentLang];
+        }
+      });
+    }
+
+    // 2. الثيم
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const newTheme = cur === 'dark'? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    }
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+
+    // 3. فلترة الروابط
+    function filterLinks() {
+      const q = document.getElementById('search').value.toLowerCase();
+      document.querySelectorAll('#linksGrid.btn').forEach(btn => {
+        const key = btn.dataset.key + btn.textContent.toLowerCase();
+        btn.classList.toggle('hidden',!key.includes(q));
+      });
+    }
+
+    // 4. نظام التبويبات
+    function switchTab(type) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+      document.querySelector(`.tab[onclick="switchTab('${type}')"]`).classList.add('active');
+      document.getElementById(`tab-${type}`).classList.remove('hidden');
+    }
+
+    // 5. نظام الإحصائيات
+    const data = {
+      country: JSON.parse(localStorage.getItem('fb_country') || '{}'),
+      job: JSON.parse(localStorage.getItem('fb_job') || '{}'),
+      lang: JSON.parse(localStorage.getItem('fb_lang') || '{}')
+    };
+    const charts = {};
+
+    function renderItems(type) {
+      const tagsDiv = document.getElementById(`${type}Tags`);
+      tagsDiv.innerHTML = '';
+      Object.entries(data[type]).forEach(([name, count]) => {
+        tagsDiv.innerHTML += `<span class="tag"><b onclick="delItem('${type}','${name}')">x</b>${name}: ${count}</span>`;
+      });
+      updateChart(type);
+    }
+
+    function addItem(type) {
+      const input = document.getElementById(`${type}Input`);
+      const name = input.value.trim();
+      if (!name) return;
+      data[type][name] = (data[type][name] || 0) + 1;
+      input.value = '';
+      localStorage.setItem(`fb_${type}`, JSON.stringify(data[type]));
+      renderItems(type);
+    }
+
+    function delItem(type, name) {
+      delete data[type][name];
+      localStorage.setItem(`fb_${type}`, JSON.stringify(data[type]));
+      renderItems(type);
+    }
+
+    function updateChart(type) {
+      const ctx = document.getElementById(`${type}Chart`);
+      if (charts[type]) charts[type].destroy();
+      charts[type] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(data[type]),
+          datasets: [{
+            data: Object.values(data[type]),
+            backgroundColor: ['#1877f2','#42b72a','#f7b928','#fa3e3e','#8b5cf6','#06b6d4','#f97316']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // تحميل أولي
+    applyLang();
+    renderItems('country');
+    renderItems('job');
+    renderItems('lang');
+  </script>
+</body>
+</html>
